@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Name Of Tab</title>
+    <style>
+/***
+ Created by: Arlo Wengert-Ramos
+ Github: https://github.com/awenram
+ This is a template for custom Netsuite HTML templates. Documentation for Netsuite is sparse and tends to be out of date, so hopefully this is helpful for others.
+ This has been designed as a "HTML Template" for use in "Online Customer Forms" and "Custom Record Type" sections of Netsuite, though you may be able to use it for other areas.
+ You can upload this when creating a new HTML Template, or upload it in the "Marketing Templates" folder within File Cabinet and select it when creating your HTML template.
+ These buttons or forms may not show up unless you have certain options enabled in Netsuite, so if you don't see them, reach out to Netsuite support.
+
+ I AM NOT AFFILIATED WITH NETSUITE IN ANY WAY! THIS IS NOT FOR PROFIT. USE AT YOUR OWN RISK. I AM NOT RESPONSIBLE FOR ANY ISSUES THIS MAY CAUSE. ALWAYS TEST IN A SANDBOX ENVIRONMENT FIRST.
+
+ You will need some knowledge of HTML and CSS to edit this template, but you don't need to be a pro. I've tried to label things clearly.
+
+ Netsuite inputs will not render in your code editor preview.
+ Each variable you enter will need to be added under "Fields" within the form you are making.
+ Required fields are determined in the the "Fields" section of the form. The required star class is just for the little * next to the label.
+ Do not include field labels.
+ The "Label" column in "Fields" is what will show in the popup if the user has not filled in something that is required.
+ Each variable in netsuite has an ID. You may be able to find this under the "ID" column within "Fields", or you may have to do some digging.
+ 
+ A variable ID will look like this in netsuite: custrecord000
+ In your code, the same variable MUST be formated like this <NLCUSTRECORD000>
+    More examples:
+          name becomes <NLNAME>
+          custrecord123 becomes <NLCUSTRECORD123>
+          custentity_customer becomes <NLCUSTENTITY_CUSTOMER>
+
+ In the code below, each field is in the format <NL[VARIABLEID]>, replace it with whatever you need.
+
+ Sometimes, Netsuite will have a required variable that you don't actually want in your form. You can get around this by including the variable and then hiding it via javascript. There is an example of this towards the bottom.
+ Netsuite Date and Time fields format very poorly. I've included a workaround that basically replaces those inputs with nicer looking ones that have a nice picker.
+
+***/
+
+
+
+
+
+/******* Global Variables *******/
+        :root { /** Swap these out for your own colors and font sizes! **/
+            --main-color: #053d11;
+            --main-light-color: #278d4e;
+            --text-dark-color: #333;
+            --disclaimer-color: #555;
+            --text-light-color: #ffffff;
+            --background-color: #d2e6fb;
+            --form-color: #fcfcfc;
+            --banner-color: #e6e6e6;
+            --base-font-size: 18px;
+            --header-font-size: 40px;
+            --banner-font-size: 30px;
+            --disclaimer1-font-size: 13px;
+            --disclaimer2-font-size: 15px;
+        }
+
+/******* General Styles *******/
+        body {
+            font-family: Arial, Helvetica, sans-serif; /** change the font here if you want, but this is a solid default **/
+            font-size: var(--base-font-size) !important;
+            background-color: var(--background-color);
+            color: var(--text-dark-color);
+        }
+        header {
+            background-color: var(--main-color);
+            text-align: center;
+            font-size: var(--header-font-size);
+            font-weight: bold;
+        }
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: 30px auto 30px auto;            
+            background-color: var(--form-color);
+            border-radius: 8px;
+            border: 30px solid transparent; /** netsuite hates padding **/
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        ul { 
+            margin-top: 10px !important;
+            margin-left: 30px !important;
+            margin-bottom: 10px !important;
+            list-style-type: disc !important;
+            list-style-position: inside !important;            
+        }
+        li { /** this allows items to be bullet points. If you don't want bullets, just delete this. **/
+            display: list-item !important;
+        }
+        
+        /** h1 and h2 don't format within netsuite, changing names so code editor preview is accurate **/
+        .head1 {
+            color: var(--text-light-color);
+            line-height: 2;
+            text-align: center;
+        }
+        .head2 {
+            background-color: var(--banner-color);
+            font-size: var(--banner-font-size);
+            line-height: 2;
+            border-left: 5px solid var(--main-color);
+            font-weight: bold;
+            margin-top: 30px;
+            margin-bottom: 20px;
+        }
+        .head2-space {
+            margin: 0px 0px 0px 10px;
+        }
+        
+        /** actual require field is in netsuite field settings **/
+        .required {
+            color: red;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        td {
+            height: 60px;
+            vertical-align: top;            
+        }
+        .fields { /** how much space the typing boxes take up **/
+            width: 55%;
+        }
+        label {
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        input, textarea {
+            width: 95%;
+            line-height: 1.5 !important;
+            border: 1px solid #d7dee6;
+            cursor: text;
+            font-size: var(--base-font-size) !important;
+        }
+        select {
+            width: 95%;
+            height: 30px;
+            border: 1px solid #d7dee6;
+            cursor: pointer;
+            font-size: var(--base-font-size) !important;
+            text-indent: 10px;
+        }
+        textarea {
+            resize: vertical;
+            margin-bottom: 20px;
+        }
+        input[type="date"], input[type="time"] { /** date and time inputs by netsuite are awful, so I've made a weird workaround **/
+            text-indent: 6px;
+        }
+        textarea, .uir-input-text, .uir-input-text-area {
+            text-indent: 13px;
+            margin-bottom: 5px !important;
+        }
+        
+        .submit-button {
+            text-align: center;
+            margin: 20px 0;
+        }
+        input[type="submit"] {
+            background-color: var(--main-color);
+            color: var(--text-light-color);
+            border: 12px solid transparent; /** netsuite hates padding **/
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        input[type="submit"]:hover {
+            background-color: var(--main-light-color);
+        }
+
+
+        .disclaimer {
+            line-height: 1.5;
+            font-size: var(--disclaimer1-font-size);
+            color: var(--disclaimer-color);
+            text-align: center;
+        }
+        .disclaimer2 {
+            line-height: 1.5;
+            font-size: var(--disclaimer2-font-size);
+            font-weight: bold;
+            color: var(--disclaimer-color);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .disclaimer3 {
+            font-weight: bold;
+            color: red;
+            text-align: center;
+        }
+        .sub-details {
+            width: 95%;
+            line-height: 1;
+            font-size: var(--disclaimer1-font-size);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body><NLFORM>
+
+    <header>
+        <p class="head1">Title Form Name</p>
+    </header>
+
+     <!-- Each container is a white box of form. There can be multiple of these, or just one. -->
+
+    <div class="container">
+
+        <div class="head2"><p class="head2-space">Section 1 Title</p></div>
+        <p class="disclaimer2">If you want a subtitle, you can do so like this.</p>
+        <table>
+            <tr>
+                <td><label>A Required Field <span class="required">*</span></label></td>
+                <td><p><NL[VARIABLEID]></p></td>
+            </tr>
+            <tr>
+                <td><label>A Field, not required</label></td>
+                <td><p><NL[VARIABLEID]></p></td>
+            </tr>
+            <tr>
+                <td><label>A Required Field <span class="required">*</span></label></td>
+                <td class="fields">                       
+                    <p><NL[VARIABLEID]></p>
+                    <p class="sub-details">This goes under the input box. A little description or helpful hints. 
+                        NOT the same as placeholder text, that comes later.
+                    </p>
+                </td>
+            </tr>
+            <!-- add as many tr sections as you want. -->
+        </table>
+
+        <div class="head2"><p class="head2-space">Section 2 Title</p></div>
+        <table>
+            <tr>
+                <td><label>A Field, not required</label></td>
+                <td><p><NL[VARIABLEID]></p></td>
+            </tr>
+
+            <!-- Netsuite's date and time fields format so bad, this was my workaround to make them nice. you will hide the netsuite input, provide a nice looking input, and javascript will fill in the netsuite inputs when the user clicks "submit" at the end -->
+            <tr>
+                <td><label for="date-variable-id">Date Example <span class="required">*</span></label></td>
+                <td><p><NL[DATEVARIABLEID]></p><input type="date" id="date-variable-id" name="NL[DATEVARIABLEID]"></td>
+            </tr>
+            <tr>
+                <td><label for="time-variable-id">Time Example </label></td> <!-- time is in AM/PM time and includes hours and minutes. -->
+                <td><p><NL[TIMEVARIABLEID]></p><input type="time" id="time-variable-id" name="NL[TIMEVARIABLEID]"></td>
+            </tr>
+
+            <!-- add as many tr sections as you want. -->
+        </table>
+        <br> <!-- sometimes you want to visually break up information within a single section. You can do so by adding <br> and a new table, like this. -->
+        <table>
+            <tr>
+                <td><label>Field, not required</label></td>
+                <td><p><NL[VARIABLEID]></p></td>
+            </tr>
+        </table>
+
+        <!-- Repeat for as many sections as you want. -->
+
+        <hr> <!-- if you want a line across the screen -->
+
+        <!-- you can have multiple submit buttons if you want -->
+        <p class="submit-button">
+            <input type="submit">
+        </p>
+
+        <!-- these disclaimers can go anywhere, they don't have to stick together. You can also make them divs with multiple <p>s if you want to have multiple lines. -->
+        <p class="disclaimer">Small disclaimer stuff. centered.</p>
+        <p class="disclaimer2">Slightly larger disclaimer, bold and centered.</p>
+        <p class="disclaimer3">This is important information! It's in red!</p>
+
+        <p><NL[required_variable_you_dont_want]></p>
+
+    </div>
+</form> <!-- yes, it closes with a different tag than it opens with. bad coding practice on netsuites part. -->
+<script> //Javascript time! aall variable names are based on the netsuite variable name, not the NL version.
+
+    //Sometimes netsuite says you have to include a certain variable. You can get around this by including it in the form and then hiding it like this. Be sure it isn't marked as required in the "Fields" section, or the user won't be able to submit the form.
+    document.getElementById("required_variable_you_dont_want").hidden = true;
+
+    //To add placehold text, the stuff that goes inside the input box until the user types, do this.
+    document.getElementById("variableID").placeholder = "Placeholder text goes here";
+
+    //This will hide the netsuite date and time inputs, so only the nice ones show instead. Be sure to add _fs to the end of the variable ID!
+    document.getElementById("datevariableID_fs").hidden = true;
+    document.getElementById("timevariableID_fs").hidden = true;
+
+
+    //This will give a "Thank you for your submission" popup, and calculates date/time fields if you've replace them.
+    window.addEventListener("load", function() {
+        const form = document.querySelector("form");
+
+        if (!form) return;
+
+        // Store the NetSuite's validation
+        const originalSubmit = form.onsubmit;
+
+        form.onsubmit = function (e) {
+
+            //when "submit" is clicked, values for hidden fields are set based on user input. Delete this if you aren't replacing date/time fields.
+            document.getElementById("datevariableID").value = getFormattedDate(document.getElementById("date-variable-id").value);
+            document.getElementById("timevariableID").value = getFormattedTime(document.getElementById("time-variable-id").value);
+            
+            let result = true;
+
+            // Run NetSuite's validation first
+            if (typeof originalSubmit === "function") {
+                result = originalSubmit.call(form, e);
+            }
+
+            // only shows confirmation popup if validation passed
+            if (result !== false) {
+                
+                alert("Thank you for your submission.");
+            }
+
+            return result;
+        };
+    });
+
+    //formats the date as netsuite expects
+    function getFormattedDate(dateValue) {
+        if (!dateValue) return "";
+        const [year, month, day] = dateValue.split('-');
+        const formattedDate = `${month}/${day}/${year}`;
+
+        return formattedDate;
+    }
+
+    //formats the time as netsuite expects
+    function getFormattedTime(timeValue) {
+        if (!timeValue) return "";
+
+        let [hours, minutes] = timeValue.split(':');
+        hours = parseInt(hours, 10);
+
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12 || 12;
+
+        return `${hours}:${minutes} ${ampm}`;
+    }
+
+</script>
+</body>
+</html>
